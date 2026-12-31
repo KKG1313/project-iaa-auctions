@@ -11,15 +11,19 @@ trzymać w zbiorach i słownikach, a porównanie nie zapętla się na referencja
 w obie strony (aukcja zna oddział, oddział zna swoje aukcje). Listy
 "wsteczne" mają ``repr=False`` z tego samego powodu.
 
-Vehicle to obiekt-wartość: niezmienny (frozen), sprawdzany w __post_init__.
+Vehicle to obiekt-wartość: niezmienny (frozen) i walidowany przez pydantic.
+Pydantic sprawdza typy pól (np. czy rok to int, a paliwo to FuelType),
+a __post_init__ dodatkowe reguły: format VIN i zakres rocznika.
 """
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from pydantic.dataclasses import dataclass as pydantic_dataclass
+
 from .enums import (AirBags, DriveLine, FuelType, LossType, Region, SellerType,
                     StartCode, Transmission, VehicleType)
 
-@dataclass(frozen=True)
+@pydantic_dataclass(frozen=True)
 class Vehicle:
     vin: str | None
     year: int
