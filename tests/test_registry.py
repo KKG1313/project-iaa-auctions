@@ -2,9 +2,11 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from auctions import AuctionApp
-from auctions.enums import FuelType, StartCode
+from auctions.enums import FuelType, StartCode, VehicleType
+from auctions.models import Vehicle
 from auctions.registry import AuctionRegistry, LotFactory
 from auctions.sources import CsvSaleListReader, SaleList, read_all
 
@@ -90,3 +92,9 @@ def test_read_all_keeps_file_order(tmp_path):
 def test_read_all_passes_errors_from_threads(tmp_path):
     with pytest.raises(FileNotFoundError):
         read_all([tmp_path / "Sales_List_12082025.csv"], CsvSaleListReader())
+
+
+def test_vehicle_types_are_validated_by_pydantic():
+    with pytest.raises(ValidationError):
+        Vehicle("ABC12345", "rok 2018", "FORD", "F150", None, VehicleType.PICKUP_TRUCKS,  # type: ignore[arg-type]
+                frozenset(), None, None, None, None, None, None, None, None, None)
